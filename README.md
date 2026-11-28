@@ -6,6 +6,17 @@
 
 ![Simulated report showing short-request latency before, during, and after the burst](examples/demo/preview.png)
 
+## Measured example
+
+In one warmed run, both trials sent 24 short requests at the same rate. The mixed trial added two prompts of roughly 4,850 input tokens each. All requests finished. The table summarizes time to first output for the 18 matched short requests per trial scheduled at or after the burst.
+
+| Workload | P50 | P95 |
+| --- | ---: | ---: |
+| Short requests only | 0.71 s | 3.34 s |
+| Short requests + two long prompts | 4.19 s | 6.76 s |
+
+These numbers describe one paired experiment. With 18 samples, nearest-rank P95 is the largest observed value.
+
 ## Open a report
 
 Clone or download the repository and use Python 3.10 or newer. Generate a fresh simulated example or rebuild a report from a JSON capture.
