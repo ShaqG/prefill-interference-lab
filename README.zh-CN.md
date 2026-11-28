@@ -38,4 +38,28 @@ python lab.py capture --base-url http://127.0.0.1:30000/v1 --model YOUR_SERVED_M
 
 汇总对比从插入时刻起两轮中对应的短请求。P50 和 P95 只统计完整结束的流，并列出完成数量。首段输出延迟从客户端计时，包含网络、排队、prefill 和响应传输。
 
-输出保存请求时间、状态和 token 用量。Prompt 正文、回答内容、服务地址和认证信息均不会写入报告。
+## 测已经开始出字的请求会停多久
+
+离线试跑可先执行 `python lab.py demo --json-only`，再执行 `python lab.py inspect runs/demo/run.json`。
+
+让短请求持续生成，再插入限制输出长度的长 Prompt。`--warmup-workload` 会用有代表性的长、短请求各预热一次。
+
+```sh
+python lab.py capture --base-url http://127.0.0.1:30000/v1 --model YOUR_SERVED_MODEL \
+  --max-tokens 64 --long-max-tokens 1 --long-repeats 320 --warmup-workload \
+  --label baseline --json-only --out runs/baseline
+python lab.py inspect runs/baseline/run.json --json runs/baseline-summary.json
+```
+
+`inspect` 输出首段延迟和流式停顿。只有在两轮都跨过长请求插入时刻、前后都有非空回答片段的短请求位置，才进入停顿统计。指标是与插入后前两秒相交的最长相邻片段间隔，可用 `--window-ms` 调整。一个 SSE 片段可以包含多个 token 或部分 token。
+
+改变一项服务端参数（例如 `--chunked-prefill-size`），重新采集同一负载，保存到 `runs/candidate`，然后运行：
+
+```sh
+python lab.py compare runs/baseline/run.json runs/candidate/run.json \
+  --max-extra-ttfo-ms 100 --max-extra-stall-ms 150 --min-pairs 3 --json runs/compare.json
+```
+
+比较仅使用两次采集中共同的短请求位置。先逐条计算「混合轮减对照轮」的额外延迟，再取这些差值的 P95。`Change` 是候选配置相对基线增加的毫秒数。超出阈值返回退出码 `1`，样本不足或请求未全部完成时返回 `2`。现有旧记录仍可用于首段延迟分析。
+
+输出保存非空回答片段的时间戳、请求状态和 token 用量。Prompt 正文、回答内容、服务地址和认证信息均不会写入报告。

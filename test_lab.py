@@ -9,6 +9,7 @@ import time
 import unittest
 
 import lab
+from analysis import compare_runs, decode_gap, inspect_run
 from report import summarize
 
 
@@ -74,9 +75,47 @@ class LabTests(unittest.TestCase):
                     self.assertEqual(record["status"], "ok")
                     self.assertEqual(record["completion_tokens"], 8)
                     self.assertLess(record["first_output_ms"], record["first_text_ms"])
+                    self.assertEqual(record["text_events_ms"], [record["first_text_ms"]])
             self.assertNotIn("private", raw + report)
             self.assertNotIn("127.0.0.1", raw + report)
             self.assertIn("Live endpoint · mock", report)
+
+    def test_decode_gap_uses_output_on_both_sides_and_ignores_late_stalls(self):
+        request = {"status": "ok", "text_events_ms": [4, 8, 20, 25, 70, 150]}
+        self.assertEqual(decode_gap(request, 10, 10), 12)
+        self.assertEqual(decode_gap(request, 10, 20), 45)
+        self.assertIsNone(decode_gap(request, 4, 10))
+        self.assertIsNone(decode_gap({**request, "status": "timeout"}, 10, 20))
+
+    def test_compare_stall_gate_and_coverage(self):
+        baseline, candidate = lab.demo(100), lab.demo(400)
+        budgets = {"decode_gap": 200}
+        result, code = compare_runs(baseline, candidate, 2000, budgets, 1)
+        self.assertEqual(code, 1)
+        self.assertEqual(result["metrics"]["decode_gap"]["change_ms"], 300)
+        _, code = compare_runs(baseline, candidate, 2000, {"decode_gap": 300}, 1)
+        self.assertEqual(code, 0)
+        candidate["trials"]["mixed"][0]["status"] = "timeout"
+        result, code = compare_runs(baseline, candidate, 2000, budgets, 1)
+        self.assertEqual(code, 2)
+        self.assertEqual(result["metrics"]["decode_gap"]["verdict"], "insufficient_coverage")
+
+    def test_legacy_captures_keep_first_output_analysis(self):
+        run = lab.demo()
+        for requests in run["trials"].values():
+            for request in requests:
+                request.pop("text_events_ms")
+        result = inspect_run(run, 2000)
+        self.assertEqual(result["metrics"]["first_output"]["samples"], 10)
+        self.assertEqual(result["metrics"]["decode_gap"]["samples"], 0)
+        _, code = compare_runs(run, run, 2000, {"decode_gap": 100}, 1)
+        self.assertEqual(code, 2)
+
+    def test_compare_rejects_different_workload(self):
+        baseline, candidate = lab.demo(), lab.demo()
+        candidate["settings"]["longs"] = 3
+        with self.assertRaisesRegex(ValueError, "different workloads"):
+            compare_runs(baseline, candidate, 2000, {}, 1)
 
 
 if __name__ == "__main__":
