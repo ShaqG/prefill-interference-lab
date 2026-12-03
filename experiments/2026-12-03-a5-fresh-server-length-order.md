@@ -51,6 +51,8 @@ Rows 2–5 are flat. Quadrupling the long-request input length from about 1.25K 
 
 The fresh server stayed in the high-stall regime for the whole sequence. It never entered the low-stall phase in which the 2026-12-01 captures showed 12.06–12.18 s first-output P95 and a length-ordered 1.04 / 1.56–1.60 / 2.89–2.94 s decode gap. That earlier ordering therefore should not be treated as a prompt-length result until it is reproduced with a deliberate phase control. The present data are consistent with server state, compilation or cache warmth being the dominant factor, but do not identify it.
 
+A follow-up run on the same host did reach the low-stall phase, but only after a burst with four simultaneous long requests ([width-phase experiment](2026-12-03-a5-width-phase-reproducibility.md)). The present sequence used at most two long requests per capture and never left the high-stall phase, so the missing width-4 burst is the likely reason this run saw no shift.
+
 Limits: one server start and five captures; length order was not counterbalanced across restarts; the first clean capture still followed failed warmups; and the software revision differs from the earlier experiment. A stronger test is several fresh server starts with the length order alternated per start.
 
 ## Reproduction and raw data

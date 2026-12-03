@@ -56,6 +56,8 @@ Rows 5–9 were collected after the shift. The repeated 160-repeat measurements 
 
 A later run on a fresh server (22023, 2026-12-03) did not reproduce the phase shift or the length ordering: five captures stayed at roughly 25.1–25.8 s mixed first-output P95 and 13.4–13.6 s mixed decode gap regardless of prompt length. See the [fresh-server length-order experiment](2026-12-03-a5-fresh-server-length-order.md).
 
+A deliberate replay of the width sequence on two fresh servers (22023 and 22022) shifted phase immediately after the width-4 burst both times, without any change in prompt length. That supports treating row 4 → row 5 as a width-4 trigger rather than a length or warmup effect. See the [width-phase experiment](2026-12-03-a5-width-phase-reproducibility.md).
+
 ## Reproduction and raw data
 
 The server-reported prompt counts and all request timing events are saved on host 22022 under `/mnt/share/sjs/prefill-interference-lab/runs/2026-12-01-burst-width/`. Each capture has a `run.json` and `summary.json`. The directory also contains `run.sh`, `length.sh`, logs and the final `len320-post/run.json` capture. No prompts, response text or credentials are stored in the capture JSON.
