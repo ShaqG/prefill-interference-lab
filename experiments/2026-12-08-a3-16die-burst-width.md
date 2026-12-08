@@ -77,11 +77,11 @@ coarse metric here.
 
 1. **The median ignores the burst; the tail does not.** Two long prompts moved
    the short-request P50 by at most 0.16 s (all width-2 captures: 0.85-1.10 s
-   with and without the burst). The P95 stayed at 1.62-1.76 s in 6 of the 9
-   width-2 captures, and jumped to 6.28-7.55 s in the other 3 plus both 2.4 s
-   captures. In those runs the delayed slots are 2-3 specific slots 4.8-6.8 s
-   *after* the burst, not the slots that arrived while the burst was being
-   submitted.
+   with and without the burst). The P95 stayed at 1.62-1.76 s in all nine
+   width-2 captures at 3.6 s; the multi-second tail (6.28-7.55 s) appeared only
+   at width 4 and 8, and in both captures whose burst moved to 2.4 s. In those
+   runs the delayed slots are 2-3 specific slots 4.8-6.8 s *after* the burst,
+   not the slots that arrived while the burst was being submitted.
 
 2. **The delay is queueing behind the long prefill, not a general slowdown.**
    In `r2400` the two long requests were sent at 2,400 ms and reached their first
@@ -133,6 +133,11 @@ coarse metric here.
   prefill sharing iteration budget with 24 decode streams and
   `prefill-decode-interval` 25, but that was not isolated here.
 - One server start, no restart, lengths not counterbalanced across restarts.
+
+The follow-up run in [queue depth and burst position](2026-12-08-a3-queue-depth.md)
+repeats the 2,400 ms case four more times, measures the 1.4 s single-slot
+measurement floor, and shows that the long wait is anchored to the short stream
+rather than to the burst instant.
 
 ## Data
 
