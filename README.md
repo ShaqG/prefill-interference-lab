@@ -6,14 +6,14 @@
 
 ## Measured example
 
-In one warmed run, both trials sent 24 short requests at the same rate. The mixed trial added two prompts of roughly 4,850 input tokens each. All requests finished. The table summarizes time to first output for the 18 matched short requests per trial scheduled at or after the burst.
+In one warmed run on a 16-die Ascend A3 node (SGLang 0.5.24, DeepSeek-V4.1-Flash, 256 max running requests, speculative decoding on), both trials sent 24 short requests at the same rate. The mixed trial added two prompts of roughly 4,850 input tokens each. All requests finished. The table summarizes time to first output for the 18 matched short requests per trial scheduled at or after the burst.
 
 | Workload | P50 (median) | P95 |
 | --- | ---: | ---: |
-| Short requests only | 0.71 s | 3.34 s |
-| Short requests + two long prompts | 4.19 s | 6.76 s |
+| Short requests only | 0.90 s | 1.70 s |
+| Short requests + two long prompts | 1.06 s | 7.35 s |
 
-P50 is the median time to first output. About half the measured requests get their first output by that time. P95 is the 95th percentile. In this paired experiment, each group has 18 samples, so nearest-rank P95 is the largest observed value.
+P50 is the median time to first output. About half the measured requests get their first output by that time. P95 is the 95th percentile. In this paired experiment, each group has 18 samples, so nearest-rank P95 is the largest observed value. Most short requests were unaffected; the two that move P95 to 7.35 s were sent just before the long prompts finished prefilling and waited behind them, which is also why the median hardly changes. The full width and length series is in [the A3 experiment](experiments/2026-12-08-a3-16die-burst-width.md).
 
 ## Open a report
 
