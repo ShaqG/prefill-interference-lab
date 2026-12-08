@@ -4,7 +4,7 @@
 
 | Item | Value |
 | --- | --- |
-| Host | 192.168.25.217, one A3 node, 16 Ascend 910 dies exposed as 16 logical devices |
+| Host | 217, one A3 node, 16 Ascend 910 dies exposed as 16 logical devices |
 | Container | `sjs_sgl` on the host (`lmsysorg/sglang:cann9.2.0-a3-B050`) |
 | SGLang | 0.5.24.dev1930+gf6726b4ca, branch `exp/dsv41-sync-3pr` at `042e788960` |
 | Model | DeepSeek-V4.1-Flash-1017-w4a8, weights at `/home/weights`, served name `dsv4` |
@@ -136,7 +136,7 @@ coarse metric here.
 
 ## Data
 
-Raw captures are on 192.168.25.217 inside container `sjs_sgl`:
+Raw captures are on host 217 inside container `sjs_sgl`:
 
 ```
 /home/sjs/prefill-interference-lab/runs/2026-12-08-a3-<capture>/
