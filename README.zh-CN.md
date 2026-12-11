@@ -2,6 +2,8 @@
 
 [English](README.md) · [模拟样例数据](examples/demo/run.json)
 
+**A5 实测记录：**[实验结果与后续对照方案](experiments/README.md)。
+
 两个长 Prompt 突然到达时，短请求要多等多久？这个工具向同一个 SGLang 服务发两轮请求。两轮短请求的发送节奏相同，混合轮额外插入长 Prompt。报告把两轮的请求时间线对齐，显示等待首段输出、流式生成和首次收到可见文本的时间。
 
 ## 一次实测
