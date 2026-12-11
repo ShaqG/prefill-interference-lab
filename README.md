@@ -2,6 +2,8 @@
 
 [简体中文](README.zh-CN.md) · [Simulated sample data](examples/demo/run.json)
 
+**Live A5 experiments:** [results and follow-up protocol](experiments/README.md).
+
 **How long does a short request wait when two long prompts arrive?** A small, dependency-free tool for testing this on a streaming SGLang endpoint. It submits the same short-request schedule twice, adds a long-prompt burst to one trial, and generates aligned per-request timelines and latency summaries.
 
 ## Measured example
